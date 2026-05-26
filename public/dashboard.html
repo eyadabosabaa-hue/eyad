@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard - بوتات</title>
+  <style>
+    body{font-family: Arial, sans-serif;direction:rtl;padding:20px}
+    .card{border:1px solid #ddd;padding:12px;margin:8px 0;border-radius:6px}
+    button{padding:8px 12px;margin-left:6px}
+    input{padding:6px;margin-left:6px}
+  </style>
+</head>
+<body>
+  <h2>لوحة تحكم البوتات</h2>
+
+  <div id="bots"></div>
+
+  <h3>البوتات المشغّلة</h3>
+  <div id="running"></div>
+
+  <h3>تحرير القوانين</h3>
+  <div class="card">
+    guildId: <input id="rules_guild" placeholder="guild id">
+    <button onclick="loadRulesForGuild()">Load</button>
+    <br><br>
+    Title: <input id="rules_title" style="width:60%"><br><br>
+    <textarea id="rules_content" rows="8" style="width:100%" placeholder="محتوى القوانين، يمكنك استخدام Markdown"></textarea>
+    <br>
+    <button onclick="saveRulesForGuild()">Save Rules</button>
+  </div>
+
+<script>
+async function loadBots(){
+  const r = await fetch('/api/bots');
+  const d = await r.json();
+  const container = document.getElementById('bots');
+  container.innerHTML='';
+  d.bots.forEach(b=>{
+    const el = document.createElement('div'); el.className='card';
+    el.innerHTML = `<strong>${b.name}</strong> <br/>` +
+      `توكن: <input id="token_${b.id}" placeholder="توكن"> ` +
+      `guildId: <input id="guild_${b.id}" placeholder="guild id"> ` +
+      `channelId: <input id="chan_${b.id}" placeholder="channel id"> ` +
+      `<button onclick="start('${b.id}')">Start</button>`;
+    container.appendChild(el);
+  });
+}
+
+async function loadRunning(){
+  const r = await fetch('/api/running');
+  const d = await r.json();
+  const container = document.getElementById('running');
+  container.innerHTML='';
+  d.running.forEach(rn=>{
+    const el = document.createElement('div'); el.className='card';
+    el.innerHTML = `PID: ${rn.pid} | bot: ${rn.botId} | guild: ${rn.guildId} | channel: ${rn.channelId} ` +
+      `<button onclick="stop(${rn.pid})">Stop</button>`;
+    container.appendChild(el);
+  });
+}
+
+async function start(botId){
+  const token = document.getElementById('token_'+botId).value.trim();
+  const guildId = document.getElementById('guild_'+botId).value.trim();
+  const channelId = document.getElementById('chan_'+botId).value.trim();
+  if(!token){alert('ادخل توكن');return}
+  const res = await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({botId,token,guildId:guildId||undefined,channelId:channelId||undefined})});
+  const d = await res.json();
+  if(res.ok){alert('Started PID '+d.pid); loadRunning()} else {alert(JSON.stringify(d))}
+}
+
+async function stop(pid){
+  const res = await fetch('/api/stop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pid})});
+  const d = await res.json();
+  if(res.ok){alert('Stopped '+d.stopped); loadRunning()} else {alert(JSON.stringify(d))}
+}
+
+loadBots();
+setInterval(loadRunning,3000);
+
+async function loadRulesForGuild(){
+  const guildId = document.getElementById('rules_guild').value.trim();
+  if(!guildId){alert('ادخل guild id');return}
+  const r = await fetch('/api/rules/'+guildId);
+  const d = await r.json();
+  if(d.rules){
+    document.getElementById('rules_title').value = d.rules.title||'';
+    document.getElementById('rules_content').value = d.rules.content||'';
+    alert('Loaded');
+  } else {
+    document.getElementById('rules_title').value = 'قوانين السيرفر';
+    document.getElementById('rules_content').value = '';
+    alert('No rules found, you can create new');
+  }
+}
+
+async function saveRulesForGuild(){
+  const guildId = document.getElementById('rules_guild').value.trim();
+  const title = document.getElementById('rules_title').value.trim();
+  const content = document.getElementById('rules_content').value.trim();
+  if(!guildId){alert('ادخل guild id');return}
+  const res = await fetch('/api/rules/'+guildId,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,content})});
+  const d = await res.json();
+  if(res.ok){alert('Saved');} else {alert(JSON.stringify(d))}
+}
+</script>
+</body>
+</html>

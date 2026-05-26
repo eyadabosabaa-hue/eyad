@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>لوحة تحكم بوت القوانين</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="ambient ambient-1"></div>
+  <div class="ambient ambient-2"></div>
+
+  <main class="dashboard-shell">
+    <section class="hero glass">
+      <div>
+        <p class="eyebrow">Dashboard • Rules Bot</p>
+        <h1>لوحة تحكم بوت القوانين</h1>
+        <p class="subtitle">صمم محتوى القوانين، حدّد الروم، ثم اضغط نشر ليتم إرسال المحتوى حرفيًا إلى القناة المختارة.</p>
+      </div>
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span id="statusText">جاهز للعمل</span>
+      </div>
+    </section>
+
+    <section class="grid-layout">
+      <div class="glass form-card">
+        <div class="section-head">
+          <h2>إعدادات البوت</h2>
+          <p>أدخل بيانات البوت وشارك الرابط المطلوب.</p>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            <span>توكن البوت</span>
+            <input id="token" type="password" placeholder="Bot Token">
+          </label>
+          <label>
+            <span>Guild ID</span>
+            <input id="guildId" type="text" placeholder="Guild ID">
+          </label>
+          <label>
+            <span>Channel ID</span>
+            <input id="channelId" type="text" placeholder="Channel ID">
+          </label>
+        </div>
+
+        <div class="button-row">
+          <button id="loadBtn" class="btn secondary">تحميل المحتوى المحفوظ</button>
+          <button id="saveBtn" class="btn secondary">حفظ كمسودة</button>
+          <button id="publishBtn" class="btn primary">نشر الآن</button>
+          <button id="stopBtn" class="btn danger">إيقاف البوت</button>
+        </div>
+
+        <div class="notice-box">
+          <strong>ملاحظة:</strong> عند النشر سيتم إعادة تشغيل البوت `rules` تلقائياً ليحدث الرسالة في القناة المحددة باستخدام نفس النص الذي كتبته.
+        </div>
+      </div>
+
+      <div class="glass editor-card">
+        <div class="section-head">
+          <h2>محتوى الرسالة</h2>
+          <p>اكتب العنوان والنص كما تريد أن يظهر في الرسالة.</p>
+        </div>
+
+        <label>
+          <span>عنوان القوانين</span>
+          <input id="title" type="text" value="قوانين السيرفر" placeholder="عنوان القوانين">
+        </label>
+
+        <label>
+          <span>النص الكامل</span>
+          <textarea id="content" rows="14" placeholder="اكتب القوانين هنا..."></textarea>
+        </label>
+
+        <div class="preview-wrap">
+          <div class="mini-label">معاينة سريعة</div>
+          <div class="preview-panel">
+            <h3 id="previewTitle">قوانين السيرفر</h3>
+            <p id="previewContent">سيظهر النص هنا فوراً...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass status-card">
+      <div>
+        <p class="eyebrow">حالة التشغيل</p>
+        <h2 id="runtimeBadge">البوت متوقف</h2>
+      </div>
+      <div class="status-details" id="statusDetails">
+        لا يوجد بوت قيد التشغيل حالياً.
+      </div>
+    </section>
+  </main>
+
+  <script src="/rules-dashboard.js"></script>
+</body>
+</html>
